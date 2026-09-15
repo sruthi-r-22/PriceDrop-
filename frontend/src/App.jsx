@@ -16,6 +16,7 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import MyDrops from './pages/MyDrops'
+import IntroLoader from './components/IntroLoader'
 
 // ── Cart persistence helpers ──────────────────────────────────────────────────
 
@@ -101,31 +102,34 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-grid">
-        <Navbar cartCount={cartCount} />
+    <>
+      <IntroLoader />
+      <BrowserRouter>
+        <div className="min-h-screen flex flex-col bg-grid">
+          <Navbar cartCount={cartCount} />
 
-        <div className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home setCart={setCart} />} />
-            <Route
-              path="/products/:id"
-              element={<ProductDetail cart={cart} setCart={setCart} />}
-            />
-            <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
-            <Route
-              path="/checkout"
-              element={<Checkout cart={cart} setCart={setCart} />}
-            />
-            <Route path="/orders/:id" element={<OrderConfirmation />} />
-            <Route path="/drops" element={<MyDrops />} />
-          </Routes>
+          <div className="flex-1">
+            <Routes>
+              <Route path="/" element={<Home setCart={setCart} />} />
+              <Route
+                path="/products/:id"
+                element={<ProductDetail cart={cart} setCart={setCart} />}
+              />
+              <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
+              <Route
+                path="/checkout"
+                element={<Checkout cart={cart} setCart={setCart} />}
+              />
+              <Route path="/orders/:id" element={<OrderConfirmation />} />
+              <Route path="/drops" element={<MyDrops />} />
+            </Routes>
+          </div>
+
+          <footer className="border-t border-white/10 px-5 py-8 text-center text-xs tracking-wide text-slate-500">
+            WEB2CART - Full-Stack E-Commerce Challenge organized by BVRITH
+          </footer>
         </div>
-
-        <footer className="border-t border-white/10 px-5 py-8 text-center text-xs tracking-wide text-slate-500">
-          WEB2CART - Full-Stack E-Commerce Challenge organized by BVRITH
-        </footer>
-      </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </>
   )
 }
