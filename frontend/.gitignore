@@ -31,3 +31,6 @@ env/
 *.njsproj
 *.sln
 *.sw?
+
+pricedrop.db
+__pycache__/
