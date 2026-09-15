@@ -89,7 +89,7 @@ export default function MyDrops() {
                     <p className="text-xs text-[#666] mt-1">
                       Next drop in{' '}
                       <span className="font-mono text-[#f5f5f5]">
-                        <Countdown nextDropAt={product.next_drop_at} />
+                        <Countdown targetTime={product.next_drop_at} intervalSeconds={product.drop_interval_seconds} />
                       </span>
                       {' '}→ {formatINR(nextPrice)}
                     </p>
