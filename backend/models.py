@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 
 
-DEFAULT_DROP_INTERVAL_SECONDS = 45
+DEFAULT_DROP_INTERVAL_SECONDS = 15
 
 
 @dataclass

@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta, timezone
 
+PRICE_DROP_INTERVAL_SECONDS = 15
+
 
 def _as_utc(value):
     timestamp = datetime.fromisoformat(value)
@@ -10,7 +12,7 @@ def _as_utc(value):
 
 def _sync_product(db, product):
     now = datetime.now(timezone.utc)
-    interval = product["drop_interval_seconds"]
+    interval = PRICE_DROP_INTERVAL_SECONDS
     last_drop_at = _as_utc(product["last_drop_at"])
     next_drop_at = (now + timedelta(seconds=interval)).isoformat()
 

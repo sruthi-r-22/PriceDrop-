@@ -229,10 +229,6 @@ export default function ProductDetail({ cart, setCart }) {
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-black font-mono text-[#f5f5f5]">
                   <Countdown
-                    targetTime={product.next_drop_at || (
-                      new Date(product.last_drop_at).getTime() + product.drop_interval_seconds * 1000
-                    )}
-                    intervalSeconds={product.drop_interval_seconds}
                     onExpire={handleCountdownExpire}
                   />
                 </span>
@@ -288,7 +284,7 @@ export default function ProductDetail({ cart, setCart }) {
 
               <button
                 onClick={handleBuyNow}
-                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm rounded-xl transition-colors duration-150"
+                className="w-full rounded-xl bg-white py-3 text-sm font-medium text-slate-950 transition-colors duration-150 hover:bg-slate-200"
               >
                 BUY NOW
               </button>

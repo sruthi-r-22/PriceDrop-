@@ -65,10 +65,6 @@ export default function ProductCard({ product, onAddToCart }) {
         <div className="border-t border-white/10 px-4 py-3 text-[11px] uppercase tracking-wider text-slate-500">
           Next drop <span className="font-mono text-base font-bold tracking-normal text-cyan-300">
             <Countdown
-              targetTime={product.next_drop_at || (
-                new Date(product.last_drop_at).getTime() + product.drop_interval_seconds * 1000
-              )}
-              intervalSeconds={product.drop_interval_seconds}
               onExpire={() => window.dispatchEvent(new Event('products-refresh'))}
             />
           </span>

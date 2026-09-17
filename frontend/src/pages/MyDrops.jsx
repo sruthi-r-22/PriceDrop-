@@ -19,11 +19,15 @@ export default function MyDrops() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
+  function refreshWatchlist() {
     api.getWatchlist()
       .then(setItems)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    refreshWatchlist()
   }, [])
 
   if (loading) {
@@ -89,7 +93,7 @@ export default function MyDrops() {
                     <p className="text-xs text-[#666] mt-1">
                       Next drop in{' '}
                       <span className="font-mono text-[#f5f5f5]">
-                        <Countdown targetTime={product.next_drop_at} intervalSeconds={product.drop_interval_seconds} />
+                        <Countdown onExpire={refreshWatchlist} />
                       </span>
                       {' '}→ {formatINR(nextPrice)}
                     </p>

@@ -9,7 +9,7 @@ import os
 from datetime import datetime, timezone, timedelta
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "pricedrop.db")
-DEFAULT_DROP_INTERVAL_SECONDS = 45
+DEFAULT_DROP_INTERVAL_SECONDS = 15
 DEFAULT_INITIAL_STOCK = {
     1: 15,
     2: 18,
