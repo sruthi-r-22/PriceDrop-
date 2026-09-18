@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react'
 import { api } from '../api'
 import ProductCard from '../components/ProductCard'
 
-export default function Home({ setCart }) {
+export default function Home({ setCart, searchQuery }) {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -41,10 +41,16 @@ export default function Home({ setCart }) {
     )
   }
 
-  const savings = products.reduce((sum, product) => sum + Math.max(0, product.original_price - product.current_price), 0)
-  const activeDeals = products.filter((product) => product.stock > 0 && product.current_price < product.original_price).length
-  const floorReached = products.filter((product) => product.current_price <= product.floor_price).length
-  const inStock = products.reduce((sum, product) => sum + product.stock, 0)
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const allProducts = products.filter((product) => {
+    if (!normalizedQuery) return true
+    return (product.name || '').toLowerCase().includes(normalizedQuery)
+  })
+
+  const savings = allProducts.reduce((sum, product) => sum + Math.max(0, product.original_price - product.current_price), 0)
+  const activeDeals = allProducts.filter((product) => product.stock > 0 && product.current_price < product.original_price).length
+  const floorReached = allProducts.filter((product) => product.current_price <= product.floor_price).length
+  const inStock = allProducts.reduce((sum, product) => sum + product.stock, 0)
 
   function addToCart(product) {
     if (product.stock === 0) return
@@ -58,11 +64,8 @@ export default function Home({ setCart }) {
     })
   }
 
-  // Sections remain data-driven so every card reflects the live API response.
-  const allProducts = products
-
   // Ending Soon: 1–3 stock remaining
-  const endingSoon = products
+  const endingSoon = allProducts
     .filter((p) => p.stock > 0 && p.stock <= 3)
     .sort((a, b) => a.stock - b.stock)
 
@@ -90,12 +93,12 @@ export default function Home({ setCart }) {
               <div className="grid grid-cols-2 gap-y-7 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
                 <Stat label="Total savings" value={`₹${Math.round(savings).toLocaleString('en-IN')}`} accent="text-cyan-300" />
                 <Stat label="Active deals" value={activeDeals} accent="text-white" />
-                <Stat label="Floor reached" value={floorReached} accent="text-amber-300" />
+                <Stat label="Floor reached" value={floorReached} accent="text-cyan-300" />
                 <Stat label="Items in stock" value={inStock} accent="text-emerald-300" />
               </div>
             </div>
           </div>
-          <div className="ticker mt-12"><div className="ticker-track">{[...products, ...products].map((product, index) => <span key={`${product.id}-${index}`} className="ticker-item"><i /> {product.name} <strong>₹{Math.round(product.current_price).toLocaleString('en-IN')}</strong> <b>↓ {Math.round(((product.original_price - product.current_price) / product.original_price) * 100)}%</b></span>)}</div></div>
+          <div className="ticker mt-12"><div className="ticker-track">{[...allProducts, ...allProducts].map((product, index) => <span key={`${product.id}-${index}`} className="ticker-item"><i /> {product.name} <strong>₹{Math.round(product.current_price).toLocaleString('en-IN')}</strong> <b>↓ {Math.round(((product.original_price - product.current_price) / product.original_price) * 100)}%</b></span>)}</div></div>
         </div>
       </section>
 
@@ -133,6 +136,9 @@ export default function Home({ setCart }) {
 
         {products.length === 0 && (
           <p className="text-center text-[#888]">No products available right now.</p>
+        )}
+        {products.length > 0 && allProducts.length === 0 && (
+          <p className="text-center text-slate-400">No products match “{searchQuery}”.</p>
         )}
       </div>
     </main>

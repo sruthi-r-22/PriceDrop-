@@ -28,19 +28,11 @@ function RiskIndicator({ stock }) {
   if (stock === 0) {
     return <Badge color="red">Sold out</Badge>
   }
-  if (stock <= 2) {
+  if (stock <= 5) {
     return (
       <div>
         <Badge color="red">High Risk</Badge>
         <p className="text-xs text-[#888] mt-1">Buy now or risk losing it.</p>
-      </div>
-    )
-  }
-  if (stock <= 4) {
-    return (
-      <div>
-        <Badge color="amber">Medium Risk</Badge>
-        <p className="text-xs text-[#888] mt-1">Wait carefully.</p>
       </div>
     )
   }
@@ -55,7 +47,7 @@ function RiskIndicator({ stock }) {
 function Badge({ color, children }) {
   const colors = {
     red:   'bg-red-500/15 text-red-400 border-red-500/30',
-    amber: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+    cyan:  'bg-cyan-300/10 text-cyan-300 border-cyan-300/30',
     green: 'bg-green-500/15 text-green-400 border-green-500/30',
   }
   return (
@@ -202,14 +194,14 @@ export default function ProductDetail({ cart, setCart }) {
 
           {/* Prices */}
           <div className="flex items-baseline gap-3">
-            <span className="text-4xl font-black text-amber-400">
+            <span className="text-4xl font-black text-cyan-300">
               {formatINR(product.current_price)}
             </span>
             <span className="text-lg text-[#555] line-through">
               {formatINR(product.original_price)}
             </span>
             {discount > 0 && (
-              <span className="text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded">
+              <span className="text-sm font-bold text-cyan-300 bg-cyan-300/10 px-2 py-0.5 rounded">
                 {discount}% OFF
               </span>
             )}
@@ -229,12 +221,13 @@ export default function ProductDetail({ cart, setCart }) {
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-black font-mono text-[#f5f5f5]">
                   <Countdown
+                    disabled={product.stock === 0}
                     onExpire={handleCountdownExpire}
                   />
                 </span>
                 <span className="text-sm text-[#666]">
                   → possible next price:{' '}
-                  <span className="text-amber-400 font-semibold">
+                  <span className="text-cyan-300 font-semibold">
                     {formatINR(nextPrice)}
                   </span>
                 </span>
@@ -257,10 +250,15 @@ export default function ProductDetail({ cart, setCart }) {
               <RiskIndicator stock={product.stock} />
             </div>
           </div>
+          {soldOut && (
+            <span className="self-start rounded border border-red-300/30 bg-red-950/60 px-3 py-1.5 text-xs font-black tracking-[0.16em] text-red-200">
+              OUT OF STOCK
+            </span>
+          )}
 
           {/* Quantity + Actions */}
-          {!soldOut && (
-            <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
+              {!soldOut && (
               <div className="flex items-center gap-3">
                 <label className="text-xs text-[#666] uppercase tracking-wider">Qty</label>
                 <div className="flex items-center border border-[#2a2a2a] rounded-lg overflow-hidden">
@@ -281,20 +279,23 @@ export default function ProductDetail({ cart, setCart }) {
                   </button>
                 </div>
               </div>
+              )}
 
               <button
                 onClick={handleBuyNow}
-                className="w-full rounded-xl bg-white py-3 text-sm font-medium text-slate-950 transition-colors duration-150 hover:bg-slate-200"
+                disabled={soldOut}
+                className="w-full rounded-xl bg-white py-3 text-sm font-medium text-slate-950 transition-colors duration-150 hover:bg-slate-200 disabled:cursor-not-allowed disabled:bg-red-400/20 disabled:text-red-200"
               >
-                BUY NOW
+                {soldOut ? 'Out of Stock' : 'BUY NOW'}
               </button>
 
               <button
                 id="add-to-cart-btn"
                 onClick={handleAddToCart}
-                className="w-full py-3 bg-[#1a1a1a] border border-[#2a2a2a] hover:border-[#444] text-[#f5f5f5] font-semibold text-sm rounded-xl transition-colors duration-150"
+                disabled={soldOut}
+                className="w-full py-3 bg-[#1a1a1a] border border-[#2a2a2a] hover:border-[#444] text-[#f5f5f5] font-semibold text-sm rounded-xl transition-colors duration-150 disabled:cursor-not-allowed disabled:border-red-400/20 disabled:text-red-200"
               >
-                ADD TO CART
+                {soldOut ? 'Out of Stock' : 'ADD TO CART'}
               </button>
 
               <button
@@ -303,14 +304,7 @@ export default function ProductDetail({ cart, setCart }) {
               >
                 {watchMsg ?? 'WATCH PRICE'}
               </button>
-            </div>
-          )}
-
-          {soldOut && (
-            <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-4 text-center">
-              <p className="text-red-400 font-semibold">This product is sold out.</p>
-            </div>
-          )}
+          </div>
         </div>
       </div>
 

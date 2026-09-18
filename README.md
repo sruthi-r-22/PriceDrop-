@@ -38,6 +38,12 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173)
 
+### 3. Inspect Live Database State
+
+While the Vite dev server is running, open [http://localhost:5173/debug](http://localhost:5173/debug), or click **Live State** in the header. The read-only panel shows current products, orders, and recent price-history rows from SQLite. Use **Refresh state** during a presentation after placing an order or waiting for a price drop.
+
+The panel is included only in Vite development builds. The backend snapshot endpoint is disabled when `PRICEDROP_ENV=production` or `PRICEDROP_DEBUG_PANEL=false`.
+
 ---
 
 ## Demo Products

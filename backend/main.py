@@ -19,12 +19,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
 from typing import Optional
+import os
 import sqlite3
 
 from database import init_db, get_db
 import crud
 
 app = FastAPI(title="PriceDrop API")
+DEBUG_PANEL_ENABLED = (
+    os.getenv("PRICEDROP_ENV", "development").lower() != "production"
+    and os.getenv("PRICEDROP_DEBUG_PANEL", "true").lower() == "true"
+)
 
 # Allow the Vite dev server to reach us
 app.add_middleware(
@@ -95,6 +100,59 @@ def _get_history(conn: sqlite3.Connection, product_id: int) -> list:
         (product_id,),
     ).fetchall()
     return [{"price": r["price"], "changed_at": r["changed_at"]} for r in rows]
+
+
+@app.get("/debug/state")
+def get_debug_state():
+    """Return a read-only SQLite snapshot for the local presentation panel."""
+    if not DEBUG_PANEL_ENABLED:
+        raise HTTPException(status_code=404, detail="Debug state is disabled")
+
+    conn = get_db()
+    products = crud.get_products_with_price_drop_logic(conn)
+    product_rows = [
+        {
+            "id": product["id"],
+            "name": product["name"],
+            "current_price": product["current_price"],
+            "stock": product["stock"],
+            "wave_count": product["wave_count"],
+        }
+        for product in products
+    ]
+    orders = []
+    for row in conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall():
+        product = conn.execute(
+            "SELECT name FROM products WHERE id = ?", (row["product_id"],)
+        ).fetchone()
+        orders.append({
+            "id": row["id"],
+            "product_id": row["product_id"],
+            "product_name": product["name"] if product else "Unknown",
+            "quantity": row["quantity"],
+            "price_paid": row["price_paid"],
+            "customer_name": row["customer_name"],
+            "city": row["city"],
+            "created_at": row["created_at"],
+        })
+    price_history = [
+        {
+            "id": row["id"],
+            "product_id": row["product_id"],
+            "price": row["price"],
+            "changed_at": row["changed_at"],
+        }
+        for row in conn.execute(
+            "SELECT * FROM price_history ORDER BY id DESC LIMIT 40"
+        ).fetchall()
+    ]
+    conn.close()
+    return {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "products": product_rows,
+        "orders": orders,
+        "price_history": price_history,
+    }
 
 
 # ── Product Endpoints ─────────────────────────────────────────────────────────
@@ -180,7 +238,7 @@ def create_order(req: OrderRequest):
     row = _sync_price(conn, row)
 
     stock = row["stock"]
-    if stock == 0:
+    if stock <= 0:
         conn.close()
         raise HTTPException(status_code=400, detail="This product is sold out")
     if req.quantity > stock:
@@ -210,11 +268,15 @@ def create_order(req: OrderRequest):
     )
     order_id = c.lastrowid
 
-    # Decrement stock ONLY after a successful order insert
+    # Decrement stock atomically so concurrent requests cannot oversell.
     c.execute(
-        "UPDATE products SET stock = stock - ? WHERE id = ?",
-        (req.quantity, req.product_id),
+        "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?",
+        (req.quantity, req.product_id, req.quantity),
     )
+    if c.rowcount != 1:
+        conn.rollback()
+        conn.close()
+        raise HTTPException(status_code=400, detail="This product is out of stock")
     conn.commit()
 
     order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()

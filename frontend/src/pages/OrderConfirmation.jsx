@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, useLocation, Link } from 'react-router-dom'
 import { api } from '../api'
 
 function formatINR(amount) {
@@ -15,16 +15,20 @@ function formatINR(amount) {
 
 export default function OrderConfirmation() {
   const { id } = useParams()
-  const [order, setOrder] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const location = useLocation()
+  const passedOrders = location.state?.orders || []
+  const [orders, setOrders] = useState(passedOrders)
+  const [loading, setLoading] = useState(passedOrders.length === 0)
   const [error, setError] = useState(null)
 
   useEffect(() => {
+    if (passedOrders.length > 0) return
+
     api.getOrder(id)
-      .then(setOrder)
+      .then((order) => setOrders([order]))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, passedOrders.length])
 
   if (loading) {
     return (
@@ -34,7 +38,7 @@ export default function OrderConfirmation() {
     )
   }
 
-  if (error || !order) {
+  if (error || orders.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-red-400">
         {error || 'Order not found.'}
@@ -42,7 +46,15 @@ export default function OrderConfirmation() {
     )
   }
 
-  const saved = (order.original_price - order.price_paid) * order.quantity
+  const firstOrder = orders[0]
+  const totalPaid = orders.reduce(
+    (total, order) => total + order.price_paid * order.quantity,
+    0
+  )
+  const saved = orders.reduce(
+    (total, order) => total + (order.original_price - order.price_paid) * order.quantity,
+    0
+  )
 
   return (
     <main className="max-w-lg mx-auto px-6 py-16 text-center">
@@ -55,27 +67,33 @@ export default function OrderConfirmation() {
 
       <h1 className="text-3xl font-black text-[#f5f5f5] mb-2">Order Confirmed</h1>
       <p className="text-[#666] text-sm mb-8">
-        Thank you, {order.customer_name}. Your order has been placed.
+        Thank you, {firstOrder.customer_name}. Your order has been placed.
       </p>
 
       {/* Order card */}
       <div className="bg-[#111] border border-[#1f1f1f] rounded-xl p-6 text-left space-y-4 mb-8">
-        <div className="flex justify-between items-start">
-          <div>
-            <p className="text-xs text-[#555] uppercase tracking-wider">Product</p>
-            <p className="font-semibold text-[#f5f5f5] mt-0.5">{order.product_name}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-[#555] uppercase tracking-wider">Qty</p>
-            <p className="font-semibold text-[#f5f5f5] mt-0.5">{order.quantity}</p>
-          </div>
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <div key={order.id} className="flex justify-between items-start gap-4">
+              <div className="min-w-0">
+                <p className="font-semibold text-[#f5f5f5]">{order.product_name}</p>
+                <p className="text-xs text-[#888] mt-1">Quantity: {order.quantity}</p>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <p className="text-lg font-black text-amber-400">
+                  {formatINR(order.price_paid * order.quantity)}
+                </p>
+                <p className="text-xs text-[#888]">{formatINR(order.price_paid)} each</p>
+              </div>
+            </div>
+          ))}
         </div>
 
         <hr className="border-[#1f1f1f]" />
 
         <div className="flex justify-between items-center">
-          <p className="text-sm text-[#888]">Price paid</p>
-          <p className="text-2xl font-black text-amber-400">{formatINR(order.price_paid)}</p>
+          <p className="text-sm text-[#888]">Total paid</p>
+          <p className="text-2xl font-black text-amber-400">{formatINR(totalPaid)}</p>
         </div>
 
         {saved > 0 && (
@@ -88,14 +106,16 @@ export default function OrderConfirmation() {
         <hr className="border-[#1f1f1f]" />
 
         <div className="flex justify-between items-center">
-          <p className="text-xs text-[#555]">Order ID</p>
-          <p className="text-xs font-mono text-[#888]">PD{String(order.id).padStart(4, '0')}</p>
+          <p className="text-xs text-[#555]">Order IDs</p>
+          <p className="text-xs font-mono text-[#888]">
+            {orders.map((order) => `PD${String(order.id).padStart(4, '0')}`).join(', ')}
+          </p>
         </div>
 
         <div>
           <p className="text-xs text-[#555]">Delivery to</p>
           <p className="text-sm text-[#888] mt-0.5">
-            {order.address}, {order.city} — {order.pincode}
+            {firstOrder.address}, {firstOrder.city} — {firstOrder.pincode}
           </p>
         </div>
       </div>

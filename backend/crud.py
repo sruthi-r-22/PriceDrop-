@@ -16,7 +16,10 @@ def _sync_product(db, product):
     last_drop_at = _as_utc(product["last_drop_at"])
     next_drop_at = (now + timedelta(seconds=interval)).isoformat()
 
-    if product["stock"] <= 0 or product["current_price"] <= product["floor_price"]:
+    if product["stock"] <= 0:
+        return product
+
+    if product["current_price"] <= product["floor_price"]:
         db.execute(
             """
             UPDATE products

@@ -6,8 +6,8 @@
  * the frontend price stored in localStorage is NEVER sent to the server.
  *
  * If a cart has multiple products, separate orders are placed for each.
- * After all orders succeed, the cart is cleared and the user is sent to
- * the confirmation page (showing the first order ID).
+ * After all orders succeed, the cart is cleared and the full order list is
+ * passed to the confirmation page.
  */
 
 import { useState } from 'react'
@@ -60,19 +60,19 @@ export default function Checkout({ cart, setCart }) {
 
     try {
       // Place one order per cart item (backend validates stock + live price each time)
-      const orderIds = []
+      const orders = []
       for (const item of cart) {
         const order = await api.placeOrder({
           product_id: item.product_id,
           quantity: item.quantity,
           ...form,
         })
-        orderIds.push(order.id)
+        orders.push(order)
       }
 
-      // Clear cart and go to confirmation of first order
+      // Clear cart and show every purchased item on the confirmation page.
       setCart([])
-      navigate(`/orders/${orderIds[0]}`)
+      navigate(`/orders/${orders[0].id}`, { state: { orders } })
     } catch (err) {
       setServerError(err.message)
     } finally {

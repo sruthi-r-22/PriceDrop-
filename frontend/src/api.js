@@ -19,6 +19,8 @@ async function request(path, options = {}) {
 export const api = {
   getProducts: () => request('/products'),
 
+  getDebugState: () => request('/debug/state'),
+
   getProduct: (id) => request(`/products/${id}`),
 
   placeOrder: (data) =>

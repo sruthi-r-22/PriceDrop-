@@ -22,8 +22,7 @@ function discountPercent(original, current) {
 
 function riskLabel(stock) {
   if (stock === 0) return { label: 'SOLD OUT', color: 'text-red-300', badgeColor: 'bg-red-400/10 text-red-300 border-red-400/20' }
-  if (stock <= 2) return { label: 'HIGH RISK', color: 'text-red-300', badgeColor: 'bg-red-400/10 text-red-300 border-red-400/20' }
-  if (stock <= 5) return { label: 'MEDIUM RISK', color: 'text-amber-300', badgeColor: 'bg-amber-300/10 text-amber-300 border-amber-300/20' }
+  if (stock <= 5) return { label: 'HIGH RISK', color: 'text-red-300', badgeColor: 'bg-red-400/10 text-red-300 border-red-400/20' }
   return { label: 'LOW RISK', color: 'text-emerald-300', badgeColor: 'bg-emerald-300/10 text-emerald-300 border-emerald-300/20' }
 }
 
@@ -50,13 +49,13 @@ export default function ProductCard({ product, onAddToCart }) {
           }}
         />
         {discount > 0 && (
-          <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] overflow-hidden text-ellipsis whitespace-nowrap bg-amber-500 text-black text-xs font-bold px-2 py-0.5 rounded">
+          <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] overflow-hidden text-ellipsis whitespace-nowrap bg-cyan-300 text-[#071014] text-xs font-bold px-2 py-0.5 rounded">
             {discount}% OFF
           </span>
         )}
         {product.stock === 0 && (
           <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-            <span className="rounded border border-red-300/30 bg-red-950/60 px-3 py-2 text-xs font-black tracking-[0.2em] text-red-200">SOLD OUT</span>
+            <span className="rounded border border-red-300/30 bg-red-950/60 px-3 py-2 text-xs font-black tracking-[0.2em] text-red-200">OUT OF STOCK</span>
           </div>
         )}
       </div>
@@ -65,6 +64,7 @@ export default function ProductCard({ product, onAddToCart }) {
         <div className="border-t border-white/10 px-4 py-3 text-[11px] uppercase tracking-wider text-slate-500">
           Next drop <span className="font-mono text-base font-bold tracking-normal text-cyan-300">
             <Countdown
+              disabled={product.stock === 0}
               onExpire={() => window.dispatchEvent(new Event('products-refresh'))}
             />
           </span>
@@ -120,7 +120,7 @@ export default function ProductCard({ product, onAddToCart }) {
         {/* CTA */}
         <div className="mt-auto flex gap-2 pt-2">
           <Link to={`/products/${product.id}`} className="flex-1 rounded-xl border border-white/10 py-3 text-center text-xs font-bold text-white transition hover:border-white/30">View details</Link>
-          <button disabled={product.stock === 0} onClick={() => onAddToCart(product)} className="rounded-xl bg-cyan-300 px-4 py-3 text-xs font-black text-[#071014] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-red-400/20 disabled:text-red-200">{product.stock === 0 ? 'Sold out' : 'Add +'}</button>
+          <button disabled={product.stock === 0} onClick={() => onAddToCart(product)} className="rounded-xl bg-cyan-300 px-4 py-3 text-xs font-black text-[#071014] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-red-400/20 disabled:text-red-200">{product.stock === 0 ? 'Out of Stock' : 'Add +'}</button>
         </div>
       </div>
     </article>

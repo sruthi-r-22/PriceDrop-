@@ -93,7 +93,7 @@ export default function MyDrops() {
                     <p className="text-xs text-[#666] mt-1">
                       Next drop in{' '}
                       <span className="font-mono text-[#f5f5f5]">
-                        <Countdown onExpire={refreshWatchlist} />
+                        <Countdown disabled={product.stock === 0} onExpire={refreshWatchlist} />
                       </span>
                       {' '}→ {formatINR(nextPrice)}
                     </p>

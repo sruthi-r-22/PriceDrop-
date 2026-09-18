@@ -156,6 +156,7 @@ def init_db():
         _reset_catalog_wave_if_locked(conn)
     _seed_missing_luxury_products(conn)
     _seed_missing_trendy_products(conn)
+    _apply_demo_risk_stocks(conn)
     _ensure_local_image_paths(conn)
 
     conn.close()
@@ -209,6 +210,25 @@ def _ensure_local_image_paths(conn):
     }
     for name, image_path in image_paths.items():
         conn.execute("UPDATE products SET image = ? WHERE name = ?", (image_path, name))
+    conn.commit()
+
+
+def _apply_demo_risk_stocks(conn):
+    """Keep featured demo products at stock levels that show high risk."""
+    stocks = {
+        "AeroFlex Backpack": 3,
+        "Nova Cashmere Beanie": 4,
+        "Solid Brass Bookmark": 5,
+    }
+    for name, stock in stocks.items():
+        conn.execute(
+            """
+            UPDATE products
+            SET stock = ?, initial_stock = ?
+            WHERE name = ? AND (initial_stock IS NULL OR initial_stock != ?)
+            """,
+            (stock, stock, name, stock),
+        )
     conn.commit()
 
 
@@ -274,8 +294,8 @@ def _seed_products(conn):
             "drop_amount": 200.0,
             "drop_interval": DEFAULT_DROP_INTERVAL_SECONDS,
             "drop_interval_seconds": DEFAULT_DROP_INTERVAL_SECONDS,
-            "stock": 16,
-            "initial_stock": 16,
+            "stock": 3,
+            "initial_stock": 3,
             "wave_count": 1,
             "last_drop_at": now.isoformat(),
             "next_drop_at": next_drop,
@@ -382,8 +402,8 @@ def _seed_missing_luxury_products(conn):
             "drop_amount": 200.0,
             "drop_interval": 60,
             "drop_interval_seconds": 60,
-            "stock": 16,
-            "initial_stock": 16,
+            "stock": 4,
+            "initial_stock": 4,
         },
         {
             "name": "Zenith Leather Valet Tray",
@@ -519,8 +539,8 @@ def _seed_missing_trendy_products(conn):
             "drop_amount": 50.0,
             "drop_interval": DEFAULT_DROP_INTERVAL_SECONDS,
             "drop_interval_seconds": DEFAULT_DROP_INTERVAL_SECONDS,
-            "stock": 25,
-            "initial_stock": 25,
+            "stock": 5,
+            "initial_stock": 5,
         },
         {
             "name": "Ceramic Pour-Over Coffee Dripper",
